@@ -48,6 +48,171 @@
   width: 68px;
   height: 68px;
 }
+.adventure .companion.featured {
+  animation: companionRipple 820ms ease-out;
+}
+.adventure .featured .petPortrait {
+  animation: companionSwim 780ms ease-in-out;
+  filter: drop-shadow(0 0 8px #62ffdd6b);
+}
+@keyframes companionRipple {
+  from {
+    box-shadow:
+      inset 0 0 0 2px #84ffec,
+      inset 0 0 32px #65f8e560;
+  }
+  to {
+    box-shadow:
+      inset 0 0 0 0 #84ffec00,
+      inset 0 0 0 #65f8e500;
+  }
+}
+@keyframes companionSwim {
+  28% {
+    transform: translate(-4px, 3px) rotate(9deg);
+  }
+  58% {
+    transform: translate(4px, -7px) rotate(-12deg);
+  }
+  86% {
+    transform: translateY(2px) rotate(3deg);
+  }
+}
+
+.modalHead:has(.discovery) {
+  position: relative;
+}
+.modalHead .discovery {
+  --burst-delay: 80ms;
+  position: absolute;
+  inset: 0 63px 0 0;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding-left: 18px;
+  overflow: hidden;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 44px center, #21716e, transparent 100px),
+    linear-gradient(90deg, #0b354e 0%, #0c304d 82%, #0c304d00 100%);
+  animation: discoveryFade 2100ms ease-in-out both;
+}
+.discovery.hatching {
+  --burst-delay: 390ms;
+}
+.discovery b,
+.discovery small {
+  display: block;
+}
+.discovery b {
+  color: #fffcef;
+  line-height: 1.1;
+  font-size: clamp(16px, 4vw, 21px);
+}
+.discovery small {
+  margin-top: 3px;
+  color: #9cffe2;
+  font-size: 13px;
+}
+.discoveryArt {
+  flex: none;
+  width: 56px;
+  aspect-ratio: 1;
+  position: relative;
+}
+.discovery .discoveryArt .sprite,
+.crackingEgg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.crackingEgg {
+  animation: eggWobble 390ms ease-in-out;
+}
+.crackingEgg .sprite {
+  animation: eggSplit 330ms var(--burst-delay) ease-out forwards;
+}
+.crackingEgg .shellTop {
+  --shell-end: translate(-16px, -23px) rotate(-38deg);
+  clip-path: polygon(0 0, 100% 0, 100% 48%, 78% 39%, 60% 54%, 41% 36%, 20% 48%, 0 40%);
+}
+.crackingEgg .shellBottom {
+  --shell-end: translate(10px, 20px) rotate(24deg);
+  clip-path: polygon(0 100%, 100% 100%, 100% 48%, 78% 39%, 60% 54%, 41% 36%, 20% 48%, 0 40%);
+}
+.discoveryIcon {
+  filter: drop-shadow(0 0 7px #c0fee5a1);
+  animation: discoveryRise 630ms var(--burst-delay) ease-out backwards;
+}
+.discoveryArt i {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #e6ffff;
+  box-shadow: 0 0 6px 1px #70f8e3;
+  animation: pearlBurst 820ms var(--burst-delay) ease-out both;
+}
+.discoveryArt i:nth-of-type(even) {
+  animation-duration: 660ms;
+  background: #ffeda3;
+  box-shadow: 0 0 7px 1px #ffc967;
+}
+@keyframes discoveryFade {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  6%,
+  88% {
+    opacity: 1;
+  }
+}
+@keyframes eggWobble {
+  24%,
+  69% {
+    transform: rotate(12deg);
+  }
+  48%,
+  86% {
+    transform: rotate(-12deg);
+  }
+}
+@keyframes eggSplit {
+  to {
+    transform: var(--shell-end);
+    opacity: 0;
+  }
+}
+@keyframes discoveryRise {
+  0% {
+    opacity: 0;
+    transform: translateY(10px) scale(0.5);
+  }
+  55% {
+    opacity: 1;
+    transform: translateY(-4px) scale(1.13) rotate(-8deg);
+  }
+  82% {
+    transform: translateY(2px) rotate(4deg);
+  }
+}
+@keyframes pearlBurst {
+  0% {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  22% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-48px) scale(0.35);
+  }
+}
 .adventure .voyage {
   display: grid;
   gap: 12px;
@@ -82,6 +247,14 @@
   white-space: nowrap;
 }
 @media (max-width: 470px) {
+  .modalHead .discovery {
+    right: 52px;
+    padding-left: 10px;
+    gap: 10px;
+  }
+  .discoveryArt {
+    width: 46px;
+  }
   .adventure .row {
     gap: 9px;
     padding: 10px;

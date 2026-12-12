@@ -1,0 +1,401 @@
+/* The hit target stays fixed while the jellyfish swims inside it. */
+.medusa {
+  position: absolute;
+  inset: 0;
+  display: block;
+  transform-origin: 40% 24%;
+  pointer-events: none;
+}
+.medusa canvas {
+  position: absolute;
+  width: 200%;
+  height: 130%;
+  left: -50%;
+  top: -15%;
+}
+.medusa .sprite {
+  position: relative;
+}
+.heartLight,
+.starlight {
+  position: absolute;
+  mix-blend-mode: screen;
+  pointer-events: none;
+  translate: -50% -50%;
+}
+.heartLight {
+  top: 23%;
+  left: 39.5%;
+  width: 91%;
+  height: 62%;
+  background: radial-gradient(ellipse closest-side, #fffddbba, #ffb9387d 25%, #ff7b881f 71%, transparent);
+  animation: heartBeat 4.8s ease-in-out infinite;
+}
+@keyframes heartBeat {
+  0%,
+  72%,
+  100% {
+    opacity: 0.17;
+    scale: 0.63;
+  }
+  22% {
+    opacity: 0.88;
+    scale: 1.04;
+  }
+  40% {
+    opacity: 0.46;
+    scale: 0.9;
+  }
+}
+.starlight {
+  top: 10%;
+  left: 22%;
+  width: 7%;
+  aspect-ratio: 1;
+  background: radial-gradient(circle, #fff 10%, #ffdea6 42%, #fd8cc9);
+  clip-path: polygon(50% 0, 58% 39%, 100% 50%, 58% 58%, 50% 100%, 41% 58%, 0 50%, 41% 39%);
+  animation: scintillate 4s ease-in-out infinite;
+}
+.starlight:nth-last-child(2) {
+  left: 60%;
+  top: 12%;
+  width: 9%;
+  animation-delay: -1.6s;
+}
+.starlight:last-child {
+  left: 36%;
+  top: 4.7%;
+  animation-delay: -2.7s;
+}
+@keyframes scintillate {
+  0%,
+  45%,
+  100% {
+    opacity: 0;
+    transform: rotate(-25deg) scale(0.05);
+  }
+  15% {
+    opacity: 1;
+    transform: rotate(0) scale(1.13);
+  }
+  32% {
+    opacity: 0.4;
+    transform: rotate(21deg) scale(0.33);
+  }
+}
+
+/* Light picked up by the current */
+.motes i {
+  translate: -50% -50%;
+  inset: auto;
+}
+.motes .fleck,
+.motes .dust,
+.motes .pearlDust {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #fffadc;
+  box-shadow: 0 0 6px 2px #ffb252;
+}
+.motes .dust {
+  width: 7px;
+  height: 7px;
+}
+.motes .pearlDust {
+  background: #e8fffe;
+  box-shadow: 0 0 7px 3px #dcb0ff;
+}
+.motes .starFleck {
+  width: 15px;
+  height: 19px;
+  background: radial-gradient(circle, #fff, #ffcc83);
+  clip-path: polygon(50% 0, 58% 39%, 100% 50%, 58% 58%, 50% 100%, 41% 58%, 0 50%, 41% 39%);
+}
+.motes .goldDrop,
+.motes .rewardPearl {
+  width: clamp(21px, 3.8vh, 38px);
+  height: clamp(21px, 3.8vh, 38px);
+  background-size: contain;
+  filter: drop-shadow(0 0 6px #ffaf3d);
+}
+.motes .rewardPearl {
+  filter: drop-shadow(0 0 11px #d9ceff);
+}
+.motes .tapRing,
+.motes .waveRing {
+  width: 118px;
+  height: 118px;
+  border-radius: 50%;
+  border: 1.5px solid #fff9d6;
+  box-shadow:
+    inset 0 0 12px #fff4997d,
+    0 0 6px #fff;
+}
+.motes .waveRing {
+  --wave: #6cf8fc;
+  border: 1.5px solid var(--wave);
+  box-shadow:
+    inset 0 0 18px var(--wave),
+    0 0 12px var(--wave);
+  mask-image: conic-gradient(
+    transparent,
+    #0006 13%,
+    #000 26%,
+    transparent 42%,
+    #0003 55%,
+    #000 71%,
+    #0009 81%,
+    transparent
+  );
+}
+.motes .waveRing.perfect {
+  --wave: #ffdb91;
+}
+.motes .waveRing.rebirth {
+  --wave: #e8afff;
+}
+.motes span {
+  z-index: 11;
+}
+
+/* Reef life and trails */
+.ocean .drifters {
+  animation: driftingSchool 13s ease-in-out infinite;
+}
+@keyframes driftingSchool {
+  0%,
+  100% {
+    transform: translate(1%, 8%) rotate(-5deg);
+    opacity: 0.45;
+  }
+  26% {
+    transform: translate(-12%, -14%) rotate(9deg);
+    opacity: 0.65;
+  }
+  50% {
+    transform: translate(-21%, -6%) rotate(2deg);
+  }
+  78% {
+    transform: translate(-5%, -26%) rotate(-7deg);
+    opacity: 0.5;
+  }
+}
+.ocean .angler {
+  animation: anglerRoute 18s ease-in-out infinite;
+}
+@keyframes anglerRoute {
+  0%,
+  100% {
+    transform: translate(-9%, 9%) rotate(5deg);
+  }
+  58% {
+    transform: translate(45%, -54%) rotate(-16deg);
+  }
+  79% {
+    transform: translate(18%, -19%) rotate(2deg);
+  }
+}
+.ocean .whale {
+  animation: whalePass 46s ease-in-out infinite;
+}
+@keyframes whalePass {
+  0% {
+    transform: translate(-227%, 70%) scaleX(-1);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.42;
+  }
+  46% {
+    transform: translate(125%, -80%) scaleX(-1) rotate(14deg);
+    opacity: 0.28;
+  }
+  78% {
+    opacity: 0.36;
+  }
+  94%,
+  100% {
+    transform: translate(510%, -15%) scaleX(-1) rotate(-7deg);
+    opacity: 0;
+  }
+}
+.buddy {
+  animation: explore 14s ease-in-out infinite;
+}
+.buddy img {
+  animation: arrive 1.15s ease-out both;
+}
+@keyframes arrive {
+  from {
+    opacity: 0;
+    translate: 70% 22%;
+    rotate: 14deg;
+  }
+  to {
+    opacity: 1;
+    translate: 0;
+    rotate: 0deg;
+  }
+}
+@keyframes explore {
+  0%,
+  100% {
+    transform: translate(12%, 0%) rotate(-6deg);
+  }
+  21% {
+    transform: translate(-5%, 31%) rotate(-11deg);
+  }
+  42% {
+    transform: translate(14%, 44%) rotate(9deg);
+  }
+  62% {
+    transform: translate(32%, 13%) rotate(2deg);
+  }
+  83% {
+    transform: translate(23%, -29%) rotate(11deg);
+  }
+}
+.buddy i {
+  position: absolute;
+  top: 50%;
+  left: 11%;
+  width: 7px;
+  height: 7px;
+  border-radius: 100%;
+  border: 1px solid #cbf8ffb5;
+  box-shadow: inset 1px 1px 2px #d2ffffa1;
+  animation: breathe 4.2s ease-out infinite;
+}
+.buddy i:nth-child(2) {
+  animation-delay: -0.65s;
+  left: 15%;
+  width: 5px;
+  height: 5px;
+}
+.buddy i:nth-child(3) {
+  animation-delay: -1.6s;
+  left: 8%;
+  width: 10px;
+  height: 10px;
+}
+@keyframes breathe {
+  0% {
+    transform: translateY(0) scale(0.2);
+    opacity: 0;
+  }
+  14% {
+    opacity: 0.9;
+  }
+  63% {
+    transform: translate(-15px, -47px) scale(1.2);
+    opacity: 0;
+  }
+  100% {
+    transform: translate(-5px, -59px) scale(1.4);
+    opacity: 0;
+  }
+}
+.still .buddy i {
+  display: none;
+}
+.currentVeil {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  background: linear-gradient(180deg, transparent 30%, #58e3ff4f 52%, transparent 67%);
+  animation: currentDive 1.25s ease-out;
+}
+@keyframes currentDive {
+  0% {
+    opacity: 0;
+    transform: translateY(-65%);
+  }
+  25% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(55%);
+  }
+}
+
+/* Charge-up and bubble pops */
+.pulse:not(.cool):after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  pointer-events: none;
+  background: linear-gradient(110deg, transparent 20%, #b5fff622 40%, #dbfffd48 50%, transparent 67%);
+  animation: charged 6.4s ease-in-out infinite;
+}
+@keyframes charged {
+  0%,
+  8% {
+    transform: translateX(-100%);
+  }
+  31%,
+  100% {
+    transform: translateX(100%);
+  }
+}
+.pulse:not(.cool) .orb svg {
+  animation: undulate 2.8s ease-in-out infinite;
+}
+@keyframes undulate {
+  0%,
+  100% {
+    transform: translateY(1px);
+  }
+  50% {
+    transform: translateY(-2px) rotate(8deg);
+  }
+}
+.trial {
+  animation: surfaceTrial 0.24s ease-out;
+}
+@keyframes surfaceTrial {
+  from {
+    opacity: 0;
+    translate: 0 9px;
+  }
+}
+.bubbles button:disabled {
+  animation: burst 0.36s ease-out;
+}
+@keyframes burst {
+  0% {
+    opacity: 1;
+    box-shadow: 0 0 0 0 #c6ffff;
+    scale: 0.9;
+  }
+  38% {
+    opacity: 0.93;
+    box-shadow: 0 0 0 3px #d6fffcaf;
+    scale: 1.09;
+  }
+  100% {
+    opacity: 0.28;
+    box-shadow: 0 0 0 12px #c6ffff00;
+    scale: 1;
+  }
+}
+@media (max-width: 860px) {
+  .buddy {
+    animation-name: exploreSmall;
+  }
+  @keyframes exploreSmall {
+    0%,
+    100% {
+      transform: translate(0, -29%) rotate(-6deg);
+    }
+    34% {
+      transform: translate(-16%, 23%) rotate(2deg);
+    }
+    73% {
+      transform: translate(6%, 2%) rotate(9deg);
+    }
+  }
+}

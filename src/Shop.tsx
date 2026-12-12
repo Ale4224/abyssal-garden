@@ -1,14 +1,66 @@
 import { useLayoutEffect, useRef, useState, type ReactNode, type PointerEvent } from 'react'
 import { Info, Sprout, Sparkles, Check, RefreshCw } from 'lucide-react'
 import { type UI, Icon, Drop, Toggle } from './ui'
-import { fmt, boost, UPGRADES, upgrade, recordLevels } from './game'
-import { PRODUCERS, affordable, buy, price, levelBonus, output, starBonus, MAX_LEVEL } from './economy'
+import { fmt, boost, UPGRADES, upgrade, recordLevels, sum } from './game'
+import {
+  PRODUCERS,
+  affordable,
+  buy,
+  price,
+  levelBonus,
+  output,
+  starBonus,
+  MAX_LEVEL,
+  AUTO_INTERVAL,
+} from './economy'
+import './shopMotion.css'
+
+interface Purchase {
+  id: number
+  special: boolean
+  label: string
+  top: number
+  left: number
+  width: number
+  height: number
+}
 
 export function Shop({ s, refresh, open, notify }: UI) {
   const [tab, setTab] = useState(0)
   const [qty, setQty] = useState<1 | 10 | 'max'>(1)
   const list = useRef<HTMLDivElement>(null)
   const thumb = useRef<HTMLDivElement>(null)
+  const [purchase, setPurchase] = useState<Purchase | null>(null)
+  const [growth, setGrowth] = useState(0)
+  const e = s.e
+  const total = sum(e.levels)
+  const minute = Math.floor(e.elapsed / AUTO_INTERVAL)
+  const previous = useRef({ e, total, minute })
+  useLayoutEffect(() => {
+    const last = previous.current
+    previous.current = { e, total, minute }
+    if (e !== last.e || s.reduced || !e.auto || minute < last.minute) {
+      setGrowth(0)
+    } else if (minute > last.minute && total > last.total) {
+      setGrowth(total - last.total)
+    }
+  }, [e, e.auto, minute, total, s.reduced])
+  useLayoutEffect(() => setPurchase(null), [tab, e, s.reduced])
+
+  // Upgrades immediately move to the bottom. Keep the glint where the player clicked.
+  function glint(button: HTMLButtonElement, label: string, special: boolean) {
+    if (s.reduced) return
+    const row = button.parentElement!
+    setPurchase({
+      id: performance.now(),
+      special,
+      label,
+      top: row.offsetTop,
+      left: row.offsetLeft,
+      width: row.offsetWidth,
+      height: row.offsetHeight,
+    })
+  }
   useLayoutEffect(() => {
     const el = list.current!,
       indicator = thumb.current!
@@ -35,15 +87,19 @@ export function Shop({ s, refresh, open, notify }: UI) {
       track = event.currentTarget.getBoundingClientRect()
     el.scrollTop = ((event.clientY - track.top) / track.height) * el.scrollHeight - el.clientHeight / 2
   }
-  const e = s.e
   const factor = boost(s)
   const ready = UPGRADES.some((u, i) => !s.upgrades[i] && e.money >= u[2])
-  const buyButton = (cost: number, label: string, action: () => void, extra?: ReactNode) => (
+  const buyButton = (
+    cost: number,
+    label: string,
+    action: (button: HTMLButtonElement) => void,
+    extra?: ReactNode,
+  ) => (
     <button
       className="price"
       disabled={cost > e.money}
       aria-label={label + ' for ' + fmt(cost) + ' Lumen'}
-      onClick={action}
+      onClick={(event) => action(event.currentTarget)}
     >
       {Number.isFinite(cost) ? (
         <>
@@ -117,11 +173,12 @@ export function Shop({ s, refresh, open, notify }: UI) {
                     {buyButton(
                       cost,
                       'Buy ' + amount + ' ' + p.name,
-                      () => {
+                      (button) => {
                         const n = buy(e, i, qty)
                         if (!n) return
                         recordLevels(s)
                         const doubled = levelBonus(level) < levelBonus(level + n)
+                        glint(button, doubled ? '×' + fmt(levelBonus(level + n)) : '+' + n, doubled || !level)
                         notify(
                           !level
                             ? p.name + ' discovered!'
@@ -150,13 +207,41 @@ export function Shop({ s, refresh, open, notify }: UI) {
                         <Check size={16} /> Owned
                       </span>
                     ) : (
-                      buyButton(u[2], 'Buy ' + u[0], () => {
-                        if (upgrade(s, i)) notify(u[0] + ' unlocked', 'unlock')
+                      buyButton(u[2], 'Buy ' + u[0], (button) => {
+                        if (!upgrade(s, i)) return
+                        glint(button, '', true)
+                        notify(u[0] + ' unlocked', 'unlock')
                       })
                     )}
                   </div>
                 ))}
           <div className="listEnd">✦</div>
+          {purchase && !s.reduced && (
+            <div
+              aria-hidden
+              key={purchase.id}
+              className={'shopGlint' + (purchase.special ? ' golden' : '')}
+              style={{
+                top: purchase.top,
+                left: purchase.left,
+                width: purchase.width,
+                height: purchase.height,
+              }}
+              onAnimationEnd={(event) => {
+                if (event.animationName === 'shopGlintFade') setPurchase(null)
+              }}
+            >
+              <span>{purchase.label || <Check size={18} />}</span>
+              {purchase.special && (
+                <>
+                  <i />
+                  <i />
+                  <i />
+                  <i />
+                </>
+              )}
+            </div>
+          )}
         </div>
         <div className="scrollTrack" aria-hidden onPointerDown={drag} onPointerMove={drag}>
           <div ref={thumb} />
@@ -166,6 +251,11 @@ export function Shop({ s, refresh, open, notify }: UI) {
         <button onClick={() => open('automatic')}>
           <RefreshCw size={17} className={e.auto ? 'mint' : ''} /> Auto-grow <Info size={15} />
         </button>
+        {growth > 0 && !s.reduced && (
+          <span className="autoGain" aria-hidden onAnimationEnd={() => setGrowth(0)}>
+            <Sprout size={15} /> +{growth}
+          </span>
+        )}
         <Toggle
           label="Auto-grow"
           value={e.auto}

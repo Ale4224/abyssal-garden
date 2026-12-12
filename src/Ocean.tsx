@@ -3,9 +3,13 @@ import { Pointer, Waves, Sparkles, Check, ChevronRight } from 'lucide-react'
 import { Icon, src, type UI, Drop } from './ui'
 import { BIOMES, tap, fmt, income, tapValue, resolvePulse, PULSE_INTERVAL } from './game'
 import { playSound } from './audio'
+import { Medusa } from './Medusa'
+import { gather, surge } from './rewards'
+import { drawWildlife } from './wildlife'
+import { drawSunlight } from './sunlight'
 
 // A depth field of plankton, refracting bubbles and blinking spicules.
-const Water = memo(function Water({ still }: { still: boolean }) {
+const Water = memo(function Water({ still, biome }: { still: boolean; biome: number }) {
   const field = useRef<HTMLCanvasElement>(null)
   useEffect(() => {
     const canvas = field.current!
@@ -14,6 +18,7 @@ const Water = memo(function Water({ still }: { still: boolean }) {
       h = 0,
       raf = 0,
       last = 0
+    const born = performance.now()
     const dots = Array.from({ length: 185 }, (_, i) => ({
       x: Math.random(),
       y: Math.random(),
@@ -25,8 +30,10 @@ const Water = memo(function Water({ still }: { still: boolean }) {
       if (!still) raf = requestAnimationFrame(frame)
       if (ms - last < 32 && last > 0) return
       last = ms
-      const t = still ? 0 : ms * 0.001
+      const t = still ? 0 : Math.max(0, ms - born) * 0.001
       ctx.clearRect(0, 0, w, h)
+      ctx.globalAlpha = 1
+      drawSunlight(ctx, w, h, t, biome)
       // Small schools swim at different depths. The tail angle leads the body.
       ctx.globalCompositeOperation = 'source-over'
       ctx.fillStyle = '#001639'
@@ -62,8 +69,11 @@ const Water = memo(function Water({ still }: { still: boolean }) {
           ctx.restore()
         }
       }
+      ctx.globalAlpha = 1
+      drawWildlife(ctx, w, h, t, biome)
       ctx.globalCompositeOperation = 'screen'
       dots.forEach(({ x, y, phase, speed, r }, i) => {
+        if (w < 640 && i % 2) return
         const X = x * w + Math.sin(phase + t * 0.46) * 14,
           Y = ((y * (h + 42) - ((t * speed * (i < 24 ? 1.6 : 1)) % (h + 42)) + h + 42) % (h + 42)) - 21
         const blink = 0.56 + 0.44 * Math.sin(phase + t * 0.94)
@@ -104,9 +114,9 @@ const Water = memo(function Water({ still }: { still: boolean }) {
       })
     }
     function resize() {
-      const d = Math.min(2, window.devicePixelRatio || 1)
       w = canvas.offsetWidth
       h = canvas.offsetHeight
+      const d = Math.min(2, window.devicePixelRatio || 1, Math.sqrt(2350000 / Math.max(1, w * h)))
       canvas.width = w * d
       canvas.height = h * d
       ctx.scale(d, d)
@@ -120,7 +130,7 @@ const Water = memo(function Water({ still }: { still: boolean }) {
       cancelAnimationFrame(raf)
       observer.disconnect()
     }
-  }, [still])
+  }, [still, biome])
   return <canvas aria-hidden ref={field} />
 })
 export const Ocean = memo(function Ocean({
@@ -135,7 +145,7 @@ export const Ocean = memo(function Ocean({
   bloom: number
 }) {
   return (
-    <div className="ocean" aria-hidden>
+    <div className="ocean" data-region={biome} aria-hidden>
       <div
         key={biome}
         className="backdrop"
@@ -143,15 +153,19 @@ export const Ocean = memo(function Ocean({
       />
       <div className="wash" />
       <div className="rays" />
+      <Water still={still} biome={biome} />
+      <div key={'dive' + biome} className="currentVeil" />
       {bloom >= 3 && <Icon n={2} cls="drifters" />}
       {bloom >= 5 && <Icon n={4} cls="angler" />}
       {bloom >= 9 && <Icon n={8} cls="whale" />}
       {buddy !== -1 && (
         <div key={buddy} className="buddy">
+          <i />
+          <i />
+          <i />
           <Icon n={'pet' + buddy} />
         </div>
       )}
-      <Water still={still} />
     </div>
   )
 })
@@ -159,6 +173,19 @@ export function Guardian({ s, refresh }: UI) {
   const last = useRef(-1000)
   const ref = useRef<HTMLButtonElement>(null)
   const motes = useRef<HTMLDivElement>(null)
+  const previous = useRef({ game: s, pulses: s.pulses, perfects: s.perfects, resets: s.e.resets })
+  useEffect(() => {
+    const last = previous.current
+    const root = motes.current!
+    if (s.reduced || last.game !== s) {
+      root.replaceChildren()
+    } else if (last.resets < s.e.resets) {
+      surge(root, 'rebirth')
+    } else if (last.pulses < s.pulses) {
+      surge(root, last.perfects < s.perfects ? 'perfect' : 'tide')
+    }
+    previous.current = { game: s, pulses: s.pulses, perfects: s.perfects, resets: s.e.resets }
+  }, [s, s.reduced, s.pulses, s.perfects, s.e.resets])
   function collect(event: MouseEvent) {
     const t = performance.now()
     if (t - last.current < 240) return
@@ -183,25 +210,7 @@ export function Guardian({ s, refresh }: UI) {
     float.style.top = y + 'px'
     root.appendChild(float)
     setTimeout(() => float.remove(), 950)
-    if (s.reduced) return
-    for (let i = 0; i < 9; i++) {
-      const m = document.createElement('i')
-      root.appendChild(m)
-      m.style.left = x + 'px'
-      m.style.top = y + 'px'
-      const a = (i / 9) * 2 * Math.PI,
-        d = Math.random() * 65 + 30
-      m.animate(
-        [
-          { transform: 'scale(0.7)', opacity: 1 },
-          {
-            transform: 'translate(' + Math.sin(a) * d + 'px,' + (Math.cos(a) * d - 32) + 'px) scale(0)',
-            opacity: 0,
-          },
-        ],
-        { duration: 700, easing: 'ease-out' },
-      ).onfinish = () => m.remove()
-    }
+    if (!s.reduced) gather(root, { x, y })
   }
   return (
     <>
@@ -217,7 +226,7 @@ export function Guardian({ s, refresh }: UI) {
       </div>
       <div className={'guardian ' + (s.finished ? 'restored' : '')}>
         <button ref={ref} aria-label="Collect Lumen from the jellyfish" className="jelly" onClick={collect}>
-          <Icon n="jelly" />
+          <Medusa still={s.reduced} golden={s.finished} />
         </button>
       </div>
       <button className="tapHint" onClick={collect}>

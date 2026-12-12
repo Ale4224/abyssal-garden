@@ -48,14 +48,21 @@ async function importFile(buffer) {
 }
 
 try {
-  const url = live ? 'https://ale4224.github.io/abyssal-garden/' : pathToFileURL(resolve('dist/index.html')).href
+  const url = live
+    ? 'https://ale4224.github.io/abyssal-garden/'
+    : pathToFileURL(resolve('dist/index.html')).href
   await page.goto(url)
   await page.locator('.jelly img').evaluate((image) => image.decode())
+  const swimmer = page.locator('.medusa')
+  const pose = await swimmer.evaluate((node) => node.style.transform)
+  await page.waitForFunction((initial) => document.querySelector('.medusa').style.transform !== initial, pose)
+  await page.locator('.medusa canvas').waitFor()
   await click('Choose region')
   assert.ok(await button(/^Emerald Ruins/).isDisabled())
   assert.ok(await button(/^Starlit Abyss/).isDisabled())
   await close()
   await click(/^Buy 1 Glowkelp/)
+  await page.locator('.shopGlint').waitFor({ state: 'attached' })
   assert.equal(await level('Glowkelp'), 2)
   await click('Glowkelp details')
   await inDialog('Glowkelp')
@@ -63,6 +70,7 @@ try {
   await close()
   await button('Collect Lumen from the jellyfish').press('Enter')
   await page.locator('.motes span').waitFor()
+  await page.locator('.goldDrop').waitFor({ state: 'attached' })
 
   await click('Tidal Pulse Ready')
   await page.getByText('Stop inside the golden band').waitFor()
@@ -70,6 +78,7 @@ try {
   assert.ok(await button(/^Tidal Pulse/).isDisabled())
   await click('Hatchery')
   await click('Hatch Ember Clownfish')
+  await page.locator('.crackingEgg').waitFor({ state: 'attached' })
   await button('Remove Ember Clownfish').waitFor()
   await dialog.getByRole('button', { name: 'Expeditions' }).click()
   await click('Dive in Kelp Crossing')
@@ -85,6 +94,7 @@ try {
   await click('Tidal Pulse Ready')
   for (let i = 0; i < 5; i++) await click('Pop bubble ' + i)
   await page.locator('.toast').filter({ hasText: 'Perfect!' }).waitFor()
+  await page.locator('.waveRing.perfect').first().waitFor({ state: 'attached' })
   await away(24)
   await click('Tidal Pulse Ready')
   await click('Number 2')
@@ -132,6 +142,7 @@ try {
   await click('Cancel')
   await click('Begin rebirth')
   await click('Reset garden & collect')
+  await page.locator('.rewardPearl').first().waitFor({ state: 'attached' })
   await button(/^Pearls: [1-9]/).waitFor()
   assert.equal(await level('Glowkelp'), 1)
   assert.equal(await level('Fan Coral'), 0)
@@ -191,6 +202,10 @@ try {
   await dialog.getByRole('switch', { name: 'Reduce motion' }).click()
   await close()
   await page.locator('main.still').waitFor()
+  assert.equal(await page.locator('.medusa canvas').count(), 0)
+  await button('Collect Lumen from the jellyfish').click()
+  assert.equal(await page.locator('.motes i').count(), 0)
+  assert.equal(await swimmer.evaluate((node) => node.style.transform), '')
   const routes = [
     ['Bubble Grotto', 'Blush Octopus', 360],
     ['Amber Steps', 'Honey Seahorse', 360],

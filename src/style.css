@@ -351,7 +351,6 @@ h1 svg {
   aspect-ratio: 1122/1402;
   top: 49.9%;
   translate: -45% -50%;
-  animation: drift 5s ease-in-out infinite;
 }
 .guardian:before {
   content: '';
@@ -379,15 +378,6 @@ h1 svg {
 }
 .jelly:focus-visible {
   border-radius: 40%;
-}
-@keyframes drift {
-  0%,
-  100% {
-    transform: translate(1%, 1%) rotate(-2deg);
-  }
-  50% {
-    transform: translate(-1%, -2.5%) rotate(2deg);
-  }
 }
 .restored .sprite {
   filter: drop-shadow(0 0 14px #febd59) drop-shadow(0 0 44px #ffd579b8);
@@ -448,13 +438,6 @@ h1 svg {
     opacity: 0;
   }
 }
-.motes i {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: #fffadc;
-  box-shadow: 0 0 6px 2px #ffb252;
-}
 .drifters,
 .angler,
 .whale,
@@ -463,7 +446,6 @@ h1 svg {
   width: clamp(68px, 8vw, 168px);
   height: auto;
   opacity: 0.5;
-  animation: drift 8s ease-in-out infinite;
 }
 .drifters {
   left: calc(var(--center) + 15vw);
@@ -487,22 +469,12 @@ h1 svg {
   left: calc(var(--center) + 12vw);
   top: 54%;
   width: clamp(76px, 8vw, 145px);
-  animation: swim 11s ease-in-out infinite;
   filter: drop-shadow(0 5px 15px #08255299);
 }
 .buddy img {
   width: 100%;
   height: auto;
   transform: scaleX(-1);
-}
-@keyframes swim {
-  0%,
-  100% {
-    transform: translate(8%, -10%) rotate(-5deg);
-  }
-  50% {
-    transform: translate(-9%, 25%) rotate(8deg);
-  }
 }
 nav {
   top: 53%;

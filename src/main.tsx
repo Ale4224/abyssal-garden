@@ -23,6 +23,7 @@ import { Ocean, Guardian, Pulse } from './Ocean'
 import { Panels } from './Panels'
 import { Shop } from './Shop'
 import './style.css'
+import './ocean.css'
 
 const loaded = load()
 const initialReturn = tick(loaded.game, Date.now())

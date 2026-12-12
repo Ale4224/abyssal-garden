@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { Check, ChevronRight, Clock3, Compass, Egg, Heart, LockKeyhole, Waves } from 'lucide-react'
 import {
   BIOMES,
@@ -26,6 +27,51 @@ import './adventure.css'
 
 const eggsLabel = (n: number) => fmt(n) + (n === 1 ? ' egg' : ' eggs')
 const biomeOf = (route: number) => Math.floor(route / 3)
+
+// Eggs and completed goals leave their rows immediately. Keep their reveal in the
+// fixed dialog heading, above the scrolling list and clear of every button.
+function useDiscovery(reduced: boolean) {
+  const [discovery, setDiscovery] = useState<{
+    header: Element
+    title: string
+    detail: string
+    pet?: number
+    id: number
+  }>()
+  useEffect(() => {
+    if (!discovery) return
+    const timer = window.setTimeout(() => setDiscovery(undefined), 2100)
+    return () => window.clearTimeout(timer)
+  }, [discovery])
+
+  function reveal(button: HTMLButtonElement, title: string, detail: string, pet?: number) {
+    const header = button.closest('dialog')?.querySelector('.modalHead')
+    if (header) setDiscovery({ header, title, detail, pet, id: performance.now() })
+  }
+  if (!discovery) return { reveal, banner: null }
+  const { header, title, detail, pet, id } = discovery
+  const hatching = pet !== undefined && !reduced
+  const banner = createPortal(
+    <div key={id} className={'discovery' + (hatching ? ' hatching' : '')} role="status">
+      <div className="discoveryArt" aria-hidden>
+        {hatching && (
+          <div className="crackingEgg">
+            <Icon n={11} cls="shellTop" />
+            <Icon n={11} cls="shellBottom" />
+          </div>
+        )}
+        <Icon n={pet === undefined ? 14 : 'pet' + pet} cls="discoveryIcon" />
+        {!reduced && Array.from({ length: 10 }, (_, n) => <i key={n} style={{ rotate: n * 36 + 'deg' }} />)}
+      </div>
+      <div>
+        <b>{title}</b>
+        <small>{detail}</small>
+      </div>
+    </div>,
+    header,
+  )
+  return { reveal, banner }
+}
 
 export function Expedition({ s, open, refresh, notify }: UI) {
   const [pending, setPending] = useState<number | null>(null)
@@ -171,8 +217,10 @@ export function Expedition({ s, open, refresh, notify }: UI) {
 
 export function Hatchery({ s, open, notify, refresh }: UI) {
   const eggs = sum(s.eggs)
+  const { reveal, banner } = useDiscovery(s.reduced)
   return (
     <div className="adventure stack">
+      {banner}
       <div className="line">
         <div className="grow">
           <b>
@@ -201,9 +249,15 @@ export function Hatchery({ s, open, notify, refresh }: UI) {
                   <button
                     className="primary"
                     aria-label={'Hatch ' + pet}
-                    onClick={() => {
+                    onClick={(event) => {
                       const amount = s.eggs[i]
                       if (!hatch(s, i)) return
+                      reveal(
+                        event.currentTarget,
+                        pet,
+                        `Hatched ×${fmt(amount)} · Rank ${petRank(s.pets[i])}`,
+                        i,
+                      )
                       refresh()
                       notify(pet + ' hatched' + (amount > 1 ? ' ×' + fmt(amount) : '!'), 'hatch')
                     }}
@@ -227,7 +281,7 @@ export function Hatchery({ s, open, notify, refresh }: UI) {
         const next = RANKS[rank]
         const selected = i === s.buddy
         return (
-          <div className={'row' + (selected ? ' featured' : '')} key={pet}>
+          <div className={'row companion' + (selected ? ' featured' : '')} key={pet}>
             <Icon n={'pet' + i} cls={count ? 'petPortrait' : 'undiscovered'} />
             <div className="grow">
               <b>{pet}</b>
@@ -276,21 +330,28 @@ export function Hatchery({ s, open, notify, refresh }: UI) {
 
 export function Journal({ s, notify, open, refresh }: UI) {
   const [tab, setTab] = useState(canFinish(s) ? 1 : 0)
+  const { reveal, banner } = useDiscovery(s.reduced)
   const claimed = s.goals.filter(Boolean).length
   const ready = GOALS.map((_, i) => i).filter((i) => canClaim(s, i))
   const status = (i: number) => (s.goals[i] ? 2 : canClaim(s, i) ? 0 : 1)
-  function claim(indices: number[]) {
+  function claim(indices: number[], button: HTMLButtonElement) {
     const earned = indices.filter((i) => canClaim(s, i))
     if (!earned.length) return
     earned.forEach((i) => {
       s.goals[i] = true
     })
+    reveal(
+      button,
+      earned.length === 1 ? GOALS[earned[0]][0] : earned.length + ' goals claimed',
+      '+' + earned.length + '% production',
+    )
     refresh()
     notify('+' + earned.length + '% permanent production', 'reward')
   }
 
   return (
     <div className="adventure stack">
+      {banner}
       <div className="seg">
         {['Goals', 'The Heart', 'Stats'].map((label, i) => (
           <button key={label} aria-pressed={tab === i} onClick={() => setTab(i)}>
@@ -308,7 +369,11 @@ export function Journal({ s, notify, open, refresh }: UI) {
               </b>
               <small>+1% production per goal, forever.</small>
             </div>
-            <button className="primary" disabled={!ready.length} onClick={() => claim(ready)}>
+            <button
+              className="primary"
+              disabled={!ready.length}
+              onClick={(event) => claim(ready, event.currentTarget)}
+            >
               Claim all
             </button>
           </div>
@@ -334,7 +399,11 @@ export function Journal({ s, notify, open, refresh }: UI) {
                     )}
                   </div>
                   {complete && (
-                    <button className="primary" aria-label={'Claim ' + title} onClick={() => claim([i])}>
+                    <button
+                      className="primary"
+                      aria-label={'Claim ' + title}
+                      onClick={(event) => claim([i], event.currentTarget)}
+                    >
                       Claim
                     </button>
                   )}
