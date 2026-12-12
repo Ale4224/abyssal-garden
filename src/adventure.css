@@ -1,0 +1,102 @@
+.adventure .row.featured {
+  border-color: #69e3cb66;
+  background: linear-gradient(110deg, #47e8d521, #5caed511);
+}
+.adventure .grow {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.adventure .grow .meter {
+  margin: 8px 0 5px;
+}
+.adventure .grow small.petBonus {
+  color: #77f2d8;
+}
+.adventure .grow small svg,
+.adventure .note svg,
+.adventure .voyage svg {
+  vertical-align: -2px;
+}
+.adventure .seg {
+  display: flex;
+  align-self: stretch;
+  width: 100%;
+}
+.adventure .seg button {
+  flex: 1;
+  white-space: nowrap;
+}
+.adventure .row > strong {
+  white-space: nowrap;
+  font-size: 0.9em;
+}
+.adventure .row > svg {
+  flex: none;
+}
+.adventure section.stack {
+  margin-top: 6px;
+  gap: 8px;
+}
+.adventure section .note {
+  text-align: right;
+}
+.adventure .sprite.undiscovered {
+  filter: grayscale(0.85);
+  opacity: 0.46;
+}
+.adventure .sprite.petPortrait {
+  width: 68px;
+  height: 68px;
+}
+.adventure .voyage {
+  display: grid;
+  gap: 12px;
+  background-color: #102a45;
+  background-size: cover;
+  background-position: center;
+  border: 1px solid #6bd8ef54;
+  border-radius: 17px;
+  box-shadow: inset 0 0 0 200px #041633ab;
+  padding: 18px;
+}
+.adventure .voyage p,
+.adventure .voyage small {
+  color: #def7ff;
+}
+.adventure .voyage .secondary {
+  background-color: #09243dd6;
+}
+.adventure .routeQuestion {
+  background: #193753;
+  border-radius: 14px;
+  padding: 14px;
+  margin-top: 6px;
+  scroll-margin-block: 12px;
+}
+.adventure .routeQuestion .line {
+  margin-top: 12px;
+  flex-wrap: wrap;
+}
+.adventure .routeQuestion button {
+  flex: 1;
+  white-space: nowrap;
+}
+@media (max-width: 470px) {
+  .adventure .row {
+    gap: 9px;
+    padding: 10px;
+  }
+  .adventure .row .sprite {
+    width: 40px;
+    height: 40px;
+  }
+  .adventure button.primary,
+  .adventure button.secondary,
+  .adventure .seg button {
+    padding-inline: 10px;
+    font-size: 13px;
+  }
+  .adventure .voyage {
+    padding: 13px;
+  }
+}
